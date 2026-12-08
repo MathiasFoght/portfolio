@@ -1,4 +1,3 @@
-import React from "react";
 import HeroSection from "@/app/sections/hero/HeroSection";
 import AboutSection from "@/app/sections/about/AboutSection";
 import ContactSection from "@/app/sections/contact/ContactSection";

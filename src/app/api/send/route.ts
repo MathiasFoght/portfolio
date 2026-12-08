@@ -1,8 +1,6 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
-
 type ContactPayload = {
   name: string;
   email: string;
@@ -41,15 +39,18 @@ export async function POST(request: Request) {
       );
     }
 
+    const apiKey = process.env.RESEND_API_KEY;
     const from = process.env.RESEND_FROM;
     const to = process.env.RESEND_TO || "mathiasfoght98@gmail.com";
 
-    if (!from) {
+    if (!apiKey || !from) {
       return NextResponse.json(
-        { error: "Missing RESEND_FROM configuration." },
+        { error: "Missing Resend configuration." },
         { status: 500 },
       );
     }
+
+    const resend = new Resend(apiKey);
 
     const safeName = escapeHtml(body.name);
     const safeEmail = escapeHtml(body.email);

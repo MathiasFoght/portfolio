@@ -1,22 +1,22 @@
 .line {
-    display: block;
-    flex: none;
-    width: var(--line-width, clamp(64px, 12vw, 160px));
-    height: var(--line-height, 1px);
-    background: var(--line-color, currentColor);
-    transform: scaleX(0);
-    transform-origin: left center;
-    transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1)
-        var(--line-delay, 250ms);
+  display: block;
+  flex: none;
+  width: var(--line-width, clamp(64px, 12vw, 160px));
+  height: var(--line-height, 1px);
+  background: var(--line-color, currentColor);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1)
+    var(--line-delay, 250ms);
 }
 
 .line[data-visible="true"] {
-    transform: scaleX(1);
+  transform: scaleX(1);
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .line {
-        transition: none;
-        transform: scaleX(1);
-    }
+  .line {
+    transition: none;
+    transform: scaleX(1);
+  }
 }

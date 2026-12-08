@@ -1,4 +1,3 @@
-import React from "react";
 import Reveal from "@/app/components/Reveal";
 import Kicker from "@/components/Kicker/Kicker";
 import ScrollExit from "@/components/ScrollExit/ScrollExit";

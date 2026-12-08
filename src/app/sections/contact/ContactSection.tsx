@@ -190,8 +190,6 @@ export default function ContactSection() {
             <DecryptedText
               text="Let’s work together"
               speed={120}
-              maxIterations={8}
-              sequential
               revealDirection="center"
               style={{ display: "inline-block", whiteSpace: "nowrap" }}
             />

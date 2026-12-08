@@ -1,7 +1,14 @@
 "use client";
 
-import { useEffect, useState, useRef, ReactNode } from "react";
-import { motion, HTMLMotionProps } from "motion/react";
+import {
+  type ComponentPropsWithoutRef,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+
+const CHARACTERS =
+  "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!@#$%^&*()_+";
 
 const styles = {
   wrapper: {
@@ -20,258 +27,102 @@ const styles = {
   },
 };
 
-export interface DecryptedTextProps extends HTMLMotionProps<"span"> {
+interface DecryptedTextProps extends ComponentPropsWithoutRef<"span"> {
   text: string;
   speed?: number;
-  maxIterations?: number;
-  sequential?: boolean;
   revealDirection?: "start" | "end" | "center";
-  useOriginalCharsOnly?: boolean;
-  characters?: string;
-  className?: string;
-  parentClassName?: string;
-  encryptedClassName?: string;
-  animateOn?: "view" | "hover" | "both";
-  renderAfterComplete?: ReactNode;
 }
 
-const DecryptedText: React.FC<DecryptedTextProps> = ({
+function getNextIndex(
+  revealedIndices: Set<number>,
+  textLength: number,
+  direction: NonNullable<DecryptedTextProps["revealDirection"]>,
+) {
+  if (direction === "start") return revealedIndices.size;
+  if (direction === "end") return textLength - 1 - revealedIndices.size;
+
+  const middle = Math.floor(textLength / 2);
+  const offset = Math.floor(revealedIndices.size / 2);
+  const nextIndex =
+    revealedIndices.size % 2 === 0 ? middle + offset : middle - offset - 1;
+
+  if (
+    nextIndex >= 0 &&
+    nextIndex < textLength &&
+    !revealedIndices.has(nextIndex)
+  ) {
+    return nextIndex;
+  }
+
+  return Array.from({ length: textLength }, (_, index) => index).find(
+    (index) => !revealedIndices.has(index),
+  );
+}
+
+function scrambleText(text: string, revealedIndices: Set<number>) {
+  return text
+    .split("")
+    .map((character, index) => {
+      if (character === " " || revealedIndices.has(index)) return character;
+      return CHARACTERS[Math.floor(Math.random() * CHARACTERS.length)];
+    })
+    .join("");
+}
+
+export default function DecryptedText({
   text,
   speed = 200,
-  maxIterations = 10,
-  sequential = false,
   revealDirection = "start",
-  useOriginalCharsOnly = false,
-  characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!@#$%^&*()_+",
-  className = "",
-  parentClassName = "",
-  encryptedClassName = "",
-  animateOn = "view",
-  renderAfterComplete,
+  style,
   ...props
-}: DecryptedTextProps) => {
-  const [displayText, setDisplayText] = useState<string>(text);
-  const [isHovering, setIsHovering] = useState<boolean>(false);
-  const [isScrambling, setIsScrambling] = useState<boolean>(false);
-  const [isComplete, setIsComplete] = useState<boolean>(false);
-  const [revealedIndices, setRevealedIndices] = useState<Set<number>>(
-    new Set(),
-  );
-  const [hasAnimated, setHasAnimated] = useState<boolean>(false);
+}: DecryptedTextProps) {
+  const [displayText, setDisplayText] = useState(text);
   const containerRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
-    let interval: NodeJS.Timeout;
-    let currentIteration = 0;
+    const element = containerRef.current;
+    if (!element) return;
 
-    const getNextIndex = (revealedSet: Set<number>): number => {
-      const textLength = text.length;
-      switch (revealDirection) {
-        case "start":
-          return revealedSet.size;
-        case "end":
-          return textLength - 1 - revealedSet.size;
-        case "center": {
-          const middle = Math.floor(textLength / 2);
-          const offset = Math.floor(revealedSet.size / 2);
-          const nextIndex =
-            revealedSet.size % 2 === 0 ? middle + offset : middle - offset - 1;
+    let interval: ReturnType<typeof setInterval> | undefined;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
 
-          if (
-            nextIndex >= 0 &&
-            nextIndex < textLength &&
-            !revealedSet.has(nextIndex)
-          ) {
-            return nextIndex;
+        observer.disconnect();
+        const revealedIndices = new Set<number>();
+
+        interval = setInterval(() => {
+          const nextIndex = getNextIndex(
+            revealedIndices,
+            text.length,
+            revealDirection,
+          );
+
+          if (nextIndex === undefined) {
+            clearInterval(interval);
+            setDisplayText(text);
+            return;
           }
 
-          for (let i = 0; i < textLength; i++) {
-            if (!revealedSet.has(i)) return i;
-          }
-          return 0;
-        }
-        default:
-          return revealedSet.size;
-      }
-    };
+          revealedIndices.add(nextIndex);
+          setDisplayText(scrambleText(text, revealedIndices));
+        }, speed);
+      },
+      { threshold: 0.1 },
+    );
 
-    const availableChars = useOriginalCharsOnly
-      ? Array.from(new Set(text.split(""))).filter((char) => char !== " ")
-      : characters.split("");
-
-    const shuffleText = (
-      originalText: string,
-      currentRevealed: Set<number>,
-    ): string => {
-      if (useOriginalCharsOnly) {
-        const positions = originalText.split("").map((char, i) => ({
-          char,
-          isSpace: char === " ",
-          index: i,
-          isRevealed: currentRevealed.has(i),
-        }));
-
-        const nonSpaceChars = positions
-          .filter((p) => !p.isSpace && !p.isRevealed)
-          .map((p) => p.char);
-
-        for (let i = nonSpaceChars.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [nonSpaceChars[i], nonSpaceChars[j]] = [
-            nonSpaceChars[j],
-            nonSpaceChars[i],
-          ];
-        }
-
-        let charIndex = 0;
-        return positions
-          .map((p) => {
-            if (p.isSpace) return " ";
-            if (p.isRevealed) return originalText[p.index];
-            return nonSpaceChars[charIndex++];
-          })
-          .join("");
-      } else {
-        return originalText
-          .split("")
-          .map((char, i) => {
-            if (char === " ") return " ";
-            if (currentRevealed.has(i)) return originalText[i];
-            return availableChars[
-              Math.floor(Math.random() * availableChars.length)
-            ];
-          })
-          .join("");
-      }
-    };
-
-    if (isHovering) {
-      setIsComplete(false);
-      setIsScrambling(true);
-      interval = setInterval(() => {
-        setRevealedIndices((prevRevealed) => {
-          if (sequential) {
-            if (prevRevealed.size < text.length) {
-              const nextIndex = getNextIndex(prevRevealed);
-              const newRevealed = new Set(prevRevealed);
-              newRevealed.add(nextIndex);
-              setDisplayText(shuffleText(text, newRevealed));
-              return newRevealed;
-            } else {
-              clearInterval(interval);
-              setIsScrambling(false);
-              setIsComplete(true);
-              return prevRevealed;
-            }
-          } else {
-            setDisplayText(shuffleText(text, prevRevealed));
-            currentIteration++;
-            if (currentIteration >= maxIterations) {
-              clearInterval(interval);
-              setIsScrambling(false);
-              setDisplayText(text);
-              setIsComplete(true);
-            }
-            return prevRevealed;
-          }
-        });
-      }, speed);
-    } else {
-      setDisplayText(text);
-      setRevealedIndices(new Set());
-      setIsScrambling(false);
-      setIsComplete(false);
-    }
+    observer.observe(element);
 
     return () => {
+      observer.disconnect();
       if (interval) clearInterval(interval);
     };
-  }, [
-    isHovering,
-    text,
-    speed,
-    maxIterations,
-    sequential,
-    revealDirection,
-    characters,
-    useOriginalCharsOnly,
-  ]);
-
-  useEffect(() => {
-    if (animateOn !== "view" && animateOn !== "both") return;
-
-    const observerCallback = (entries: IntersectionObserverEntry[]) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting && !hasAnimated) {
-          setIsHovering(true);
-          setHasAnimated(true);
-        }
-      });
-    };
-
-    const observerOptions = {
-      root: null,
-      rootMargin: "0px",
-      threshold: 0.1,
-    };
-
-    const observer = new IntersectionObserver(
-      observerCallback,
-      observerOptions,
-    );
-    const currentRef = containerRef.current;
-    if (currentRef) {
-      observer.observe(currentRef);
-    }
-
-    return () => {
-      if (currentRef) {
-        observer.unobserve(currentRef);
-      }
-    };
-  }, [animateOn, hasAnimated]);
-
-  const hoverProps =
-    animateOn === "hover" || animateOn === "both"
-      ? {
-          onMouseEnter: () => setIsHovering(true),
-          onMouseLeave: () => setIsHovering(false),
-        }
-      : {};
+  }, [revealDirection, speed, text]);
 
   return (
-    <motion.span
-      className={parentClassName}
-      ref={containerRef}
-      style={styles.wrapper}
-      {...hoverProps}
-      {...props}
-    >
-      {renderAfterComplete && isComplete ? (
-        renderAfterComplete
-      ) : (
-        <>
-          <span style={styles.srOnly}>{text}</span>
-
-          <span aria-hidden="true">
-            {displayText.split("").map((char, index) => {
-              const isRevealedOrDone =
-                revealedIndices.has(index) || !isScrambling || !isHovering;
-
-              return (
-                <span
-                  key={index}
-                  className={isRevealedOrDone ? className : encryptedClassName}
-                >
-                  {char}
-                </span>
-              );
-            })}
-          </span>
-        </>
-      )}
-    </motion.span>
+    <span ref={containerRef} style={{ ...styles.wrapper, ...style }} {...props}>
+      <span style={styles.srOnly}>{text}</span>
+      <span aria-hidden="true">{displayText}</span>
+    </span>
   );
-};
-
-export default DecryptedText;
+}

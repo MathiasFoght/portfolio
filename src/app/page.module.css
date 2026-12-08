@@ -1,14 +1,14 @@
 .main {
-    display: flex;
-    flex-direction: column;
-    gap: clamp(5rem, 10vw, 9rem);
-    max-width: 1440px;
-    margin: 0 auto;
-    padding: 0 clamp(1.25rem, 5vw, 5rem);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(5rem, 10vw, 9rem);
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 clamp(1.25rem, 5vw, 5rem);
 }
 
 .fullBleed {
-    width: 100vw;
-    margin-left: calc(50% - 50vw);
-    margin-right: calc(50% - 50vw);
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
 }
