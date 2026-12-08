@@ -36,5 +36,4 @@
   --line-width: clamp(96px, 20vw, 256px);
   --line-height: 2px;
   --line-color: var(--accent);
-  --line-delay: 500ms;
 }

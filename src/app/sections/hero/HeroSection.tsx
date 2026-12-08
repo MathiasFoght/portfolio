@@ -21,7 +21,7 @@ export default function HeroSection() {
         </ScrollExit>
         <Reveal delayMs={450}>
           <p className={styles.subtitle}>Engineering matters more than ever.</p>
-          <AnimatedLine className={styles.line} />
+          <AnimatedLine className={styles.line} delayMs={1000} />
         </Reveal>
       </div>
     </section>
