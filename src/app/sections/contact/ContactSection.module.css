@@ -26,9 +26,13 @@
 .title {
     margin-top: 0;
     margin-bottom: 0;
-    font-size: clamp(2.6rem, 7vw, 5.5rem);
+    /* Sized so "Let's work together" fits on one line on small phones. */
+    font-size: clamp(1.75rem, 9vw, 5.5rem);
     line-height: 0.95;
     color: var(--background);
+    white-space: nowrap;
+    /* Clip wide scramble characters sideways without cutting descenders. */
+    overflow-x: clip;
 }
 
 .lead {

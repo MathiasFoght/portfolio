@@ -193,6 +193,7 @@ export default function ContactSection() {
               maxIterations={8}
               sequential
               revealDirection="center"
+              style={{ display: "inline-block", whiteSpace: "nowrap" }}
             />
           </h2>
           <p className={styles.lead}>
