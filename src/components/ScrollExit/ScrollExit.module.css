@@ -1,0 +1,18 @@
+@supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+        .exit {
+            animation: scroll-exit linear both;
+            animation-timeline: scroll(root block);
+            /* From the top of the page until ~70% of a screen has scrolled. */
+            animation-range: 0 70svh;
+            will-change: transform, opacity;
+        }
+    }
+}
+
+@keyframes scroll-exit {
+    to {
+        transform: translate3d(-35%, 0, 0);
+        opacity: 0;
+    }
+}

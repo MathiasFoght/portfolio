@@ -1,12 +1,5 @@
-"use client";
-
-import React, { useRef } from "react";
-import {
-  motion,
-  useReducedMotion,
-  useScroll,
-  useTransform,
-} from "motion/react";
+import React from "react";
+import styles from "./ScrollExit.module.css";
 
 interface ScrollExitProps {
   children: React.ReactNode;
@@ -14,26 +7,14 @@ interface ScrollExitProps {
 }
 
 /**
- * Slides its content out to the left and fades it out as it scrolls
- * from the middle of the viewport up past the top.
+ * Slides its content out to the left and fades it out as the page scrolls.
+ * Uses a CSS scroll-driven animation, so it runs on the compositor thread
+ * and stays in sync with scrolling on mobile.
  */
 export default function ScrollExit({ children, className }: ScrollExitProps) {
-  const ref = useRef<HTMLDivElement>(null);
-  const reduceMotion = useReducedMotion();
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["center center", "end start"],
-  });
-  const x = useTransform(scrollYProgress, [0, 1], ["0%", "-35%"]);
-  const opacity = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
-
   return (
-    <motion.div
-      ref={ref}
-      className={className}
-      style={reduceMotion ? undefined : { x, opacity }}
-    >
+    <div className={className ? `${styles.exit} ${className}` : styles.exit}>
       {children}
-    </motion.div>
+    </div>
   );
 }

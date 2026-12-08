@@ -17,8 +17,10 @@
 
 .root[data-visible="true"] .word {
     opacity: 1;
-    filter: blur(0);
+    /* "none" (not blur(0)) so no filter layer is kept once the intro is done */
+    filter: none;
     transform: none;
+    will-change: auto;
 }
 
 .srOnly {
