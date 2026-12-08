@@ -6,8 +6,3 @@ export interface Project {
   github?: string;
   demo?: string;
 }
-
-export interface TechLogo {
-  name: string;
-  icon: string;
-}

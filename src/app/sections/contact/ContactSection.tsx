@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import DecryptedText from "@/components/DecryptedText/DecryptedText";
 import Reveal from "@/app/components/Reveal";
+import Kicker from "@/components/Kicker/Kicker";
 import styles from "./ContactSection.module.css";
 
 type FieldName = "name" | "email" | "phone" | "message";
@@ -54,8 +55,7 @@ export default function ContactSection() {
       }
       case "email": {
         if (!trimmed) return "Email is required.";
-        if (trimmed.length > LIMITS.email.max)
-          return "Email is too long.";
+        if (trimmed.length > LIMITS.email.max) return "Email is too long.";
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
           return "Please provide a valid email address.";
         }
@@ -69,10 +69,8 @@ export default function ContactSection() {
       }
       case "message": {
         if (!trimmed) return "Message is required.";
-        if (trimmed.length < LIMITS.message.min)
-          return "Message is too short.";
-        if (trimmed.length > LIMITS.message.max)
-          return "Message is too long.";
+        if (trimmed.length < LIMITS.message.min) return "Message is too short.";
+        if (trimmed.length > LIMITS.message.max) return "Message is too long.";
         return "";
       }
     }
@@ -187,14 +185,17 @@ export default function ContactSection() {
     <section id="contact" className={styles.section}>
       <Reveal>
         <div className={styles.contactPanel}>
-          <DecryptedText
-            text="Let’s work together"
-            speed={120}
-            maxIterations={8}
-            sequential
-            revealDirection="center"
-          />
-          <p>
+          <Kicker className={styles.kicker}>Reach out</Kicker>
+          <h2 className={styles.title}>
+            <DecryptedText
+              text="Let’s work together"
+              speed={120}
+              maxIterations={8}
+              sequential
+              revealDirection="center"
+            />
+          </h2>
+          <p className={styles.lead}>
             Looking for a software engineer? You’re welcome to reach out via the
             form below.
           </p>
@@ -235,7 +236,9 @@ export default function ContactSection() {
                   maxLength={LIMITS.name.max}
                   onBlur={handleBlur}
                   aria-invalid={Boolean(errors.name)}
-                  aria-describedby={errors.name ? "contact-name-error" : undefined}
+                  aria-describedby={
+                    errors.name ? "contact-name-error" : undefined
+                  }
                   className={errors.name ? styles.inputError : undefined}
                   required
                 />
