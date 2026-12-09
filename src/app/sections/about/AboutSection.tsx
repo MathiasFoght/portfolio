@@ -39,8 +39,8 @@ export default function AboutSection() {
             <p className={styles.cardLabel}>Now</p>
             <h3>AI Engineer Consultant</h3>
             <p>
-              I work as an AI Engineer Consultant across a range of client
-              cases. The biggest lesson so far: curiosity is my most valuable
+              I work as an Associate AI Engineer Consultant across a range of
+              client cases. The biggest lesson so far: curiosity is my most valuable
               tool, because every client brings a new domain to understand.
             </p>
           </div>
