@@ -28,6 +28,8 @@ body {
   font-size: 18px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+  /* Full-bleed (100vw) sections must not cause sideways scrolling. */
+  overflow-x: clip;
 }
 
 h1,
